@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stability Lab | เสถียรภาพของวัตถุ</title>
+<style>
+  :root {
+    font-family: "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    color: #173049;
+    background: #edf3f9;
+    --ink: #173049;
+    --muted: #50677e;
+    --line: #d7e2ee;
+    --blue: #1464aa;
+    --curve: #086f78;
+    --curve-soft: #e5f5f4;
+  }
+  * { box-sizing: border-box; }
+  body, h1, h2, p, figure { margin: 0; }
+  button, select, input { font: inherit; color: inherit; }
+  button, select, label[for], input[type="range"] { cursor: pointer; }
+  :focus-visible { outline: 3px solid #2874bd; outline-offset: 3px; }
+  .shell { width: min(1140px, calc(100% - 40px)); margin: auto; }
+  header { color: #fff; background: #102940; padding: 22px 0 52px; }
+  .brand { color: #ffd17a; font-size: .78rem; font-weight: 700; letter-spacing: .09em; }
+  h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.25; margin: 4px 0 5px; }
+  header p { font-size: .94rem; color: #d8e7f5; }
+  main { margin-top: -28px; padding-bottom: 32px; }
+  main[data-mode="unstable"] { --curve: #a64824; --curve-soft: #fff0e8; }
+  main[data-mode="neutral"] { --curve: #275eb0; --curve-soft: #eaf2ff; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 5px 16px #1831470b; }
+  .setup { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 22px; align-items: center; padding: 11px 13px; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend, .object-choice label { font-size: .8rem; font-weight: 700; }
+  .modes { display: grid; grid-template-columns: repeat(3,minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+  .modes label { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; padding: 4px; font-size: .85rem; font-weight: 700; cursor: pointer; }
+  .modes label:has(:checked) { color: var(--curve); background: var(--curve-soft); border-color: var(--curve); }
+  .modes input { margin: 0; accent-color: var(--curve); }
+  .object-choice { display: grid; gap: 4px; min-width: 152px; }
+  select { min-height: 42px; padding: 4px 8px; border: 1px solid var(--line); background: white; border-radius: 8px; }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+  .experiment, .analysis { padding: 13px; }
+  .heading { display: flex; gap: 4px 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 7px; }
+  h2 { font-size: 1.07rem; }
+  .hint, .detail, figcaption { color: var(--muted); font-size: .83rem; line-height: 1.55; }
+  #status { padding: 4px 8px; background: var(--curve-soft); color: var(--curve); border-radius: 6px; font-size: .78rem; font-weight: 700; }
+  #scene { display: block; width: 100%; height: auto; margin-top: 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #f2f7fc; touch-action: pan-y; user-select: none; color: var(--curve); }
+  #body { cursor: grab; }
+  #scene.dragging #body { cursor: grabbing; }
+  .position { margin: 10px 0 5px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 5px 12px; }
+  .position label { font-weight: 700; font-size: .87rem; }
+  input[type="range"] { width: 100%; height: 29px; margin: 0; accent-color: var(--curve); }
+  output, .numbers strong { color: var(--curve); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { min-height: 40px; padding: 6px 11px; font-weight: 700; font-size: .82rem; background: #fff; border: 1px solid #bdcee0; border-radius: 8px; }
+  button:hover { background: #eef6ff; }
+  #demo { border-color: #164f82; background: #174f82; color: #fff; }
+  #demo:hover { background: #123f68; }
+  #graph { width: 100%; height: auto; display: block; color: var(--curve); background: #f7fafd; border: 1px solid var(--line); border-radius: 10px; }
+  figcaption { margin: 6px 0; }
+  .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 9px 0; }
+  .numbers > div { min-width: 0; padding: 7px 8px; background: var(--curve-soft); border-radius: 8px; }
+  .numbers span { display: block; color: var(--muted); font-size: .78rem; }
+  .numbers strong { font-size: 1.17rem; }
+  .formula { font-size: .92rem; font-weight: 700; color: var(--curve); margin-bottom: 4px; }
+  .summary { margin-top: 14px; padding: 13px; }
+  summary { cursor: pointer; font-weight: 700; }
+  .summary p { margin-top: 7px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 7px; font-size: .82rem; }
+  th, td { padding: 6px 5px; vertical-align: top; border-bottom: 1px solid var(--line); text-align: left; }
+  @media (max-width: 760px) {
+    .shell { width: calc(100% - 22px); }
+    .bench { gap: 9px; }
+    .experiment, .analysis, .summary { padding: 10px; }
+  }
+  @media (max-width: 620px) {
+    header { padding: 15px 0 43px; }
+    .bench, .setup { grid-template-columns: minmax(0, 1fr); }
+    .setup { gap: 6px; padding: 8px 10px; }
+    .object-choice { display: flex; align-items: center; justify-content: space-between; }
+    .object-choice select { min-height: 36px; }
+    .modes label { font-size: .77rem; gap: 4px; }
+    th, td { font-size: .75rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="shell">
+    <div class="brand">STABILITY LAB · ฟิสิกส์ ม.ปลาย</div>
+    <h1>เสถียรภาพของวัตถุ</h1>
+    <p>ถ้าเลื่อนวัตถุออกจากตำแหน่งสมดุลแล้วปล่อย วัตถุจะเคลื่อนไปทางไหน?</p>
+  </div>
+</header>
+
+<main class="shell" id="lab" data-mode="stable">
+  <section class="setup panel" aria-label="ตั้งค่าการทดลอง">
+    <fieldset>
+      <legend>ชนิดของสมดุล</legend>
+      <div class="modes">
+        <label><input type="radio" name="mode" value="stable" checked>เสถียร</label>
+        <label><input type="radio" name="mode" value="unstable">ไม่เสถียร</label>
+        <label><input type="radio" name="mode" value="neutral">สะเทิน</label>
+      </div>
+    </fieldset>
+    <div class="object-choice">
+      <label for="object">วัตถุ</label>
+      <select id="object">
+        <option value="ball">ลูกบอล</option>
+        <option value="vase">แจกันบนฐานลูกล้อ</option>
+      </select>
+    </div>
+  </section>
+
+  <div class="bench">
+    <section class="experiment panel" aria-labelledby="experimentTitle">
+      <div class="heading">
+        <h2 id="experimentTitle"></h2>
+        <span id="status" role="status">พร้อมทดลอง</span>
+      </div>
+      <p class="hint">ลากวัตถุไปทางซ้ายหรือขวาแล้วปล่อย หรือเลือกตำแหน่งด้วยแถบเลื่อน</p>
+      <svg id="scene" viewBox="0 0 600 340" role="img" aria-label="วัตถุเคลื่อนตามราง พร้อมแนวแรงตามรางและจุดศูนย์กลางมวล">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="#dde8f2"/>
+          </pattern>
+          <linearGradient id="track" x2="0" y2="1">
+            <stop stop-color="#bfccda"/><stop offset="1" stop-color="#e5edf5"/>
+          </linearGradient>
+          <radialGradient id="orb" cx=".33" cy=".25" r=".73">
+            <stop stop-color="#ffebae"/><stop offset=".55" stop-color="#ffc456"/><stop offset="1" stop-color="#b66b1e"/>
+          </radialGradient>
+          <linearGradient id="ceramic" x2="1" y2=".24">
+            <stop stop-color="#0d5576"/><stop offset=".32" stop-color="#67bfd1"/><stop offset=".66" stop-color="#2888a4"/><stop offset="1" stop-color="#0f506e"/>
+          </linearGradient>
+          <marker id="gravityMarker" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+            <path d="M0 0L7 3.5L0 7Z" fill="#71498b"/>
+          </marker>
+          <marker id="slopeMarker" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+            <path d="M0 0L7 3.5L0 7Z" fill="#10616a"/>
+          </marker>
+        </defs>
+        <path d="M0 0H600V340H0Z" fill="url(#grid)"/>
+        <path id="trackFill" fill="url(#track)"/>
+        <path id="trackStroke" fill="none" stroke="#526f88" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M34 292H566" stroke="#72879b" stroke-width="1.5"/>
+        <path id="reference" stroke="#71869a" stroke-dasharray="5 5"/>
+        <text x="300" y="318" text-anchor="middle" font-size="16" fill="#40596f">ตำแหน่งอ้างอิง x = 0</text>
+        <g id="body">
+          <g id="ballArt">
+            <circle r="28" fill="url(#orb)" stroke="#925616" stroke-width="1.8"/>
+            <path d="M-22 -8Q-14 -22 -2 -20" fill="none" stroke="#fff4cb" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g id="vaseArt" style="display:none">
+            <circle r="28" fill="#486478" stroke="#263f55" stroke-width="2"/>
+            <circle r="20" fill="#b9c9d6" stroke="#263f55" stroke-width="2"/>
+            <circle r="6" fill="#426b84" stroke="#d3e3ed" stroke-width="2"/>
+            <rect x="-23" y="-25" width="46" height="7" rx="2" fill="#203c53"/>
+            <path d="M-12 -25C-34 -40 -19 -54 -10 -62Q-7 -66 -10 -71L-12 -76H12L10 -71Q7 -66 10 -62C19 -54 34 -40 12 -25Z" fill="url(#ceramic)" stroke="#103c55" stroke-width="2"/>
+            <ellipse cy="-76" rx="12" ry="4" fill="#b1e8ea" stroke="#103c55" stroke-width="2"/>
+            <path d="M-19 -47Q0 -39 19 -47M-20 -43Q0 -35 20 -43" fill="none" stroke="#bcf0ed" stroke-width="1.1"/>
+          </g>
+          <rect id="hitArea" x="-34" y="-31" width="68" height="64" fill="transparent"/>
+        </g>
+        <g pointer-events="none">
+          <circle id="com" r="4.2" fill="#243a51" stroke="white" stroke-width="1.5"/>
+          <path id="gravity" stroke="#71498b" stroke-width="2.5" marker-end="url(#gravityMarker)"/>
+          <text id="weightLabel" fill="#684180" font-size="14" font-weight="700">mg</text>
+          <g id="tangent">
+            <path id="force" stroke="#10616a" stroke-width="2.8" marker-end="url(#slopeMarker)"/>
+            <text id="forceLabel" fill="#10616a" font-size="14" font-weight="700">F∥</text>
+          </g>
+        </g>
+      </svg>
+      <p class="hint" id="model">จุดบนวัตถุแทนจุดศูนย์กลางมวล ลูกศรแสดงน้ำหนัก <b>mg</b> และองค์ประกอบของน้ำหนักตามราง <b>F∥</b></p>
+      <div class="position">
+        <div class="row"><label for="position">การกระจัดแนวราบ x</label><output id="xRead" for="position"></output></div>
+        <input id="position" type="range" min="-1.20" max="1.20" step=".01" value="0">
+      </div>
+      <div class="actions">
+        <button id="demo" type="button">▶︎ รบกวนแล้วปล่อย</button>
+        <button id="release" type="button">ปล่อยจากจุดนี้</button>
+        <button id="reset" type="button">↺ เริ่มใหม่</button>
+      </div>
+    </section>
+
+    <section class="analysis panel" aria-labelledby="analysisTitle">
+      <div class="heading"><h2 id="analysisTitle">พลังงานศักย์กับตำแหน่ง</h2></div>
+      <figure>
+        <svg id="graph" viewBox="0 0 400 230" role="img" aria-label="กราฟพลังงานศักย์สัมพัทธ์ตามการกระจัด">
+          <path d="M48 34H374M48 76H374M48 160H374M48 202H374" stroke="#dae4ee" fill="none"/>
+          <path d="M211 34V202" stroke="#aabaca" stroke-dasharray="4 4"/>
+          <path d="M48 35V202M48 118H374" stroke="#688198" stroke-width="1.3" fill="none"/>
+          <g fill="#40596f" font-size="13">
+            <text x="45" y="21">ΔU (J)</text>
+            <text x="40" y="39" text-anchor="end">+5</text>
+            <text x="40" y="123" text-anchor="end">0</text>
+            <text x="40" y="207" text-anchor="end">−5</text>
+            <text x="48" y="221" text-anchor="middle">−1.2</text>
+            <text x="211" y="221" text-anchor="middle">0</text>
+            <text x="374" y="221" text-anchor="end">+1.2 m</text>
+          </g>
+          <path id="energyCurve" fill="none" stroke="currentColor" stroke-width="3"/>
+          <path id="cursor" stroke="currentColor" stroke-dasharray="4 4" fill="none"/>
+          <circle id="graphDot" r="6" fill="currentColor" stroke="white" stroke-width="2"/>
+        </svg>
+        <figcaption>เทียบกับตำแหน่ง x = 0 โดยให้มวลวัตถุ 1.0 kg และ g = 9.8 m/s²</figcaption>
+      </figure>
+      <div class="numbers">
+        <div><span>ความสูงที่เปลี่ยน Δh</span><strong id="height"></strong></div>
+        <div><span>พลังงานศักย์ที่เปลี่ยน ΔU</span><strong id="energy"></strong></div>
+      </div>
+      <p class="formula">ΔU = mgΔh</p>
+      <p class="detail" id="insight"></p>
+    </section>
+  </div>
+
+  <details class="summary panel">
+    <summary>เทียบสมดุลทั้ง 3 แบบ</summary>
+    <table>
+      <thead><tr><th scope="col">ชนิดสมดุล</th><th scope="col">กราฟพลังงานศักย์ใกล้ x = 0</th><th scope="col">เมื่อเลื่อนออกเล็กน้อยแล้วปล่อยจากหยุดนิ่ง</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">เสถียร</th><td>ต่ำสุดเฉพาะที่</td><td>แรงตามรางพาวัตถุกลับเข้าหาจุดเดิม</td></tr>
+        <tr><th scope="row">ไม่เสถียร</th><td>สูงสุดเฉพาะที่</td><td>แรงตามรางพาวัตถุออกห่างจากจุดเดิม</td></tr>
+        <tr><th scope="row">สะเทิน</th><td>คงที่</td><td>วัตถุสมดุลที่ตำแหน่งใหม่</td></tr>
+      </tbody>
+    </table>
+    <p class="detail">ลองปล่อยวัตถุที่ x = 0 ในโหมดไม่เสถียร แล้วทดลองใหม่โดยขยับเพียง 0.05 m ผลต่างกันอย่างไร?</p>
+    <p class="detail">แบบจำลองให้วัตถุเคลื่อนตามรางและละเลยพลังงานการหมุน แจกันถูกยึดให้ตั้งตรง ในโหมดเสถียรมีการหน่วงให้วัตถุค่อย ๆ หยุด</p>
+  </details>
+</main>
+
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const scene = byId("scene");
+const body = byId("body");
+const slider = byId("position");
+const object = byId("object");
+const limit = 1.2;
+const scale = 180;
+const radius = 28;
+const gravity = 9.8;
+const modes = {
+  stable: {
+    title: "สมดุลเสถียร · แอ่ง", k: .30, center: 232,
+    insight: "เมื่อเลื่อนออกจากก้นแอ่ง จุดศูนย์กลางมวลสูงขึ้นและ ΔU เป็นบวก เมื่อปล่อย แรงตามรางจะพากลับเข้าหาก้นแอ่ง ในแบบจำลองมีการหน่วงจนวัตถุหยุดที่จุดเดิม"
+  },
+  unstable: {
+    title: "สมดุลไม่เสถียร · ยอดเนิน", k: -.30, center: 127,
+    insight: "ที่ยอดเนินพอดี แรงตามรางเป็นศูนย์และวัตถุอยู่ในสมดุล พอขยับออกเพียงเล็กน้อย จุดศูนย์กลางมวลต่ำลง ΔU เป็นลบ และแรงตามรางพาวัตถุออกห่างจากยอด"
+  },
+  neutral: {
+    title: "สมดุลสะเทิน · พื้นราบ", k: 0, center: 198,
+    insight: "จุดศูนย์กลางมวลสูงเท่าเดิมทุกตำแหน่ง ทำให้ ΔU = 0 และแรงตามรางเป็นศูนย์ เมื่อปล่อยจากหยุดนิ่ง วัตถุจะอยู่ที่ตำแหน่งใหม่"
+  }
+};
+
+let mode = "stable";
+let x = 0;
+let velocity = 0;
+let frame = null;
+let drag = null;
+
+const clamp = (value, edge = limit) => Math.min(edge, Math.max(-edge, value));
+const height = position => modes[mode].k * position ** 2;
+const slope = position => 2 * modes[mode].k * position;
+const sceneX = position => 300 + scale * position;
+const sceneY = position => modes[mode].center - scale * height(position);
+const graphX = position => 211 + 163 * position / limit;
+const graphY = position => 118 - 84 * gravity * height(position) / 5;
+const signed = (value, unit) => {
+  const rounded = Number(value.toFixed(2));
+  const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
+  return `${sign}${Math.abs(rounded).toFixed(2)} ${unit}`;
+};
+
+function setAttributes(id, attrs) {
+  for (const [name, value] of Object.entries(attrs)) byId(id).setAttribute(name, value);
+}
+
+function setStatus(text) {
+  byId("status").textContent = text;
+}
+
+function drawTrack() {
+  const points = [];
+  const energyPoints = [];
+  for (let i = 0; i <= 100; i++) {
+    const position = 1.30 * (i / 50 - 1);
+    const gradient = slope(position);
+    const projection = radius / Math.hypot(1, gradient);
+    points.push([sceneX(position) + projection * gradient, sceneY(position) + projection]);
+    const sample = limit * (i / 50 - 1);
+    energyPoints.push([graphX(sample), graphY(sample)]);
+  }
+  const trail = "M" + points.map(point => point.join(" ")).join("L");
+  byId("trackStroke").setAttribute("d", trail);
+  byId("trackFill").setAttribute("d", `${trail}L${points.at(-1)[0]} 292H${points[0][0]}Z`);
+  byId("energyCurve").setAttribute("d", "M" + energyPoints.map(point => point.join(" ")).join("L"));
+  byId("reference").setAttribute("d", `M300 ${modes[mode].center - 21}V298`);
+}
+
+function render() {
+  const centerX = sceneX(x);
+  const centerY = sceneY(x);
+  const vase = object.value === "vase";
+  const comY = centerY - (vase ? 29 : 0);
+  byId("ballArt").style.display = vase ? "none" : "";
+  byId("vaseArt").style.display = vase ? "" : "none";
+  setAttributes("hitArea", { y: vase ? -82 : -31, height: vase ? 113 : 64 });
+  body.setAttribute("transform", `translate(${centerX} ${centerY})`);
+
+  setAttributes("com", { cx: centerX, cy: comY });
+  setAttributes("gravity", { d: `M${centerX} ${comY + 7}v45` });
+  setAttributes("weightLabel", { x: centerX + 7, y: comY + 54 });
+
+  const gradient = slope(x);
+  const length = 76 * Math.abs(gradient) / Math.hypot(1, gradient);
+  const away = -Math.sign(gradient);
+  const dx = away / Math.hypot(1, gradient);
+  const dy = -gradient * dx;
+  const forceX = centerX + dx * (length + 14);
+  const forceY = comY + dy * (length + 14);
+  byId("tangent").style.display = length > 1.2 ? "" : "none";
+  setAttributes("force", { d: `M${centerX + 7 * dx} ${comY + 7 * dy}L${forceX} ${forceY}` });
+  setAttributes("forceLabel", { x: forceX + away * 6, y: forceY + 5, "text-anchor": away < 0 ? "end" : "start" });
+
+  const gx = graphX(x);
+  const gy = graphY(x);
+  setAttributes("graphDot", { cx: gx, cy: gy });
+  setAttributes("cursor", { d: `M${gx} ${gy}V202` });
+  slider.value = x.toFixed(2);
+  slider.setAttribute("aria-valuetext", signed(x, "เมตร"));
+  byId("xRead").textContent = signed(x, "m");
+  byId("height").textContent = signed(height(x), "m");
+  byId("energy").textContent = signed(gravity * height(x), "J");
+}
+
+function stop() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+  velocity = 0;
+}
+
+function release() {
+  stop();
+  if (Math.abs(x) < 1e-8) {
+    setStatus("สมดุลที่ x = 0");
+    return;
+  }
+  if (mode === "neutral") {
+    setStatus("สมดุลที่ตำแหน่งใหม่");
+    return;
+  }
+  if (mode === "unstable" && Math.abs(x) >= limit) {
+    setStatus("ถึงขอบเขตการทดลอง");
+    return;
+  }
+
+  const stable = mode === "stable";
+  const finish = () => {
+    x = stable ? 0 : Math.sign(x) * limit;
+    stop();
+    render();
+    setStatus(stable ? "กลับสู่ตำแหน่งเดิม" : "เคลื่อนออกจนถึงขอบเขต");
+  };
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finish();
+    return;
+  }
+
+  setStatus("กำลังเคลื่อนที่");
+  let lastTime = null;
+  let elapsed = 0;
+  const step = 1 / 120;
+  function animate(now) {
+    if (lastTime !== null) elapsed += Math.min((now - lastTime) / 1000, .05);
+    lastTime = now;
+    while (elapsed >= step) {
+      const gradient = slope(x);
+      // Constraint along y = h(x), plus damping in the stable setup.
+      const acceleration = -gradient * (gravity + 2 * modes[mode].k * velocity ** 2)
+        / (1 + gradient ** 2) - (stable ? 2.5 * velocity : 0);
+      velocity += acceleration * step;
+      x += velocity * step;
+      elapsed -= step;
+    }
+    if ((stable && Math.abs(x) < .005 && Math.abs(velocity) < .015)
+        || (!stable && Math.abs(x) >= limit)) {
+      finish();
+      return;
+    }
+    render();
+    frame = requestAnimationFrame(animate);
+  }
+  frame = requestAnimationFrame(animate);
+}
+
+function cancelDrag() {
+  if (!drag) return;
+  const id = drag.id;
+  drag = null;
+  scene.classList.remove("dragging");
+  if (body.hasPointerCapture(id)) body.releasePointerCapture(id);
+}
+
+function reset() {
+  cancelDrag();
+  stop();
+  x = 0;
+  setStatus("พร้อมทดลอง");
+  render();
+}
+
+function changeMode(newMode) {
+  mode = newMode;
+  byId("lab").dataset.mode = mode;
+  byId("experimentTitle").textContent = modes[mode].title;
+  byId("insight").textContent = modes[mode].insight;
+  drawTrack();
+  reset();
+}
+
+function pointerX(event) {
+  const point = new DOMPoint(event.clientX, event.clientY);
+  return point.matrixTransform(scene.getScreenCTM().inverse()).x;
+}
+
+body.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || drag) return;
+  stop();
+  drag = { id: event.pointerId, start: pointerX(event), x };
+  body.setPointerCapture(event.pointerId);
+  scene.classList.add("dragging");
+  setStatus("กำลังเลือกตำแหน่ง");
+});
+
+body.addEventListener("pointermove", event => {
+  if (drag?.id !== event.pointerId) return;
+  const newX = drag.x + (pointerX(event) - drag.start) / scale;
+  x = clamp(Math.round(newX * 100) / 100);
+  render();
+});
+
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  body.addEventListener(name, event => {
+    if (drag?.id !== event.pointerId) return;
+    cancelDrag();
+    if (name === "pointerup") release();
+    else setStatus("พร้อมปล่อย");
+  });
+}
+
+slider.addEventListener("input", () => {
+  cancelDrag();
+  stop();
+  x = Number(slider.value);
+  setStatus("พร้อมปล่อย");
+  render();
+});
+
+document.querySelectorAll('[name="mode"]').forEach(input => {
+  input.addEventListener("change", () => changeMode(input.value));
+});
+
+object.addEventListener("change", reset);
+byId("demo").addEventListener("click", () => {
+  cancelDrag();
+  stop();
+  x = .55;
+  render();
+  release();
+});
+byId("release").addEventListener("click", release);
+byId("reset").addEventListener("click", reset);
+changeMode(mode);
+</script>
+</body>
+</html>
