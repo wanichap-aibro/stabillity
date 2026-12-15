@@ -1,3 +1,9 @@
+
+Stability_CG_Lab_Responsive (1).html
+
+HTML
+
+Preview
 <!doctype html>
 <html lang="th">
 <head>
@@ -54,23 +60,25 @@
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      align-items: stretch;
-      grid-template-areas: "hero" "diagram" "instruction" "controls" "results";
+      align-items: start;
+      grid-template-areas: "hero" "visual" "sidebar";
       gap: 10px;
       padding: 10px;
       border-radius: 28px;
       background: var(--frame);
     }
     .card { min-width: 0; background: var(--surface); border-radius: 20px; }
-    .controls { grid-area: controls; padding: 12px 14px; }
+    .controls { padding: 12px 14px; }
+    .visual-column { grid-area:visual; display:grid; align-content:start; gap:8px; min-width:0; }
+    .sidebar { grid-area:sidebar; display:grid; align-content:start; gap:10px; min-width:0; }
     .settings section + section, .experiment {
       margin-top: 8px;
       padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
-    #scene { grid-area:diagram; }
-    .diagram-guide { grid-area:instruction; padding-inline:8px; }
-    .results { grid-area:results; min-width:0; padding:10px; }
+    #scene { grid-area:auto; }
+    .diagram-guide { grid-area:auto; padding-inline:8px; }
+    .results { min-width:0; padding:10px; }
     .control + .control { margin-top: 3px; }
     .row {
       display: flex;
@@ -134,12 +142,15 @@
     }
     .result.sliding { border-color: #efb278; border-inline-start-color: var(--physics); background: var(--physics-light); color: var(--physics-ink); }
     .result strong { display: block; font-size: 18px; }
-    .result p { font-size: 14px; margin-top: 2px; }
+    .result p { font-size: 15px; margin-top: 2px; }
     .settings { display:grid; gap:8px; }
     .field { display:grid; min-width:0; gap:3px; }
     select { width:100%; }
     button:disabled { opacity:.55; cursor:default; }
-    .buttons { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .buttons button { flex:1 1 140px; }
+    .buttons .primary { border-color:var(--blue); background:var(--blue); color:#fff; }
+    .buttons .primary:hover { background:#00478c; }
     .check { display:flex; align-items:center; gap:7px; margin:8px 0 4px; cursor:pointer; }
     .check input { width:17px; height:17px; margin:0; accent-color:var(--physics); }
     .force-key,.keys { color:var(--muted); font-size:13px; }
@@ -161,44 +172,60 @@
     .dash { width:15px; border-top:2px dashed var(--muted); }
     .bar { width:15px; border-top:4px solid var(--blue); }
     .recap { margin-top:7px; color:var(--muted); font-size:13px; }
-    summary { cursor:pointer; color:var(--blue); font-weight:700; }
+    .recap-title { margin:0 0 5px; color:var(--blue); font-size:16px; line-height:1.35; font-weight:700; }
     table { width:100%; border-collapse:collapse; margin-top:5px; }
     th,td { padding:5px; text-align:left; vertical-align:top; border-bottom:1px solid var(--border); }
     #scene { touch-action:pan-y; }
-    #scene.editable { touch-action:none; }
-    #bodyShape,#ball { cursor:grab; }
+    #bodyShape,#ball { cursor:grab; outline:none; touch-action:pan-y; }
     #scene.dragging #bodyShape,#scene.dragging #ball { cursor:grabbing; }
-    .corner { cursor:move; outline:none; }
+    #bodyShape:focus-visible .object-outline,#ball:focus-visible .object-outline { stroke:#0055a4; stroke-width:4; }
+    .corner { cursor:move; outline:none; touch-action:none; }
     .corner .handle { vector-effect:non-scaling-stroke; }
     .corner:focus-visible .handle { stroke:#0055a4; stroke-width:3; }
     .object-outline { stroke:#224b70; stroke-width:2.5; stroke-linejoin:round; }
     .object-highlight { fill:none; stroke:#fff; stroke-width:2.5; stroke-linecap:round; opacity:.76; pointer-events:none; }
     .diagram-label { font-weight:700; text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:var(--canvas); stroke-width:3; stroke-linejoin:round; }
     [hidden] { display:none!important; }
-    @media (min-width:900px) and (pointer:fine) {
-      body { padding:10px; }
-      .layout { gap:8px; padding:8px; }
-      .hero { padding:2px 8px 0; }
-      .hero h1 { font-size:26px; line-height:1.25; }
-      .hero p { margin-top:4px; font-size:14px; }
-      h2 { margin-bottom:4px; font-size:16px; }
-      .controls { padding:8px 12px; }
-      select,button { min-height:34px; padding-top:4px; padding-bottom:4px; }
-      .buttons { margin-top:6px; }
-      #scene { max-height:clamp(150px,calc(100svh - 455px),440px); }
+    @media (min-width:960px) {
+      body { padding:12px; }
+      main { max-width:1240px; }
+      .layout {
+        grid-template-columns:minmax(0,1.25fr) minmax(320px,.9fr);
+        grid-template-areas:"hero hero" "visual sidebar";
+        gap:12px 14px;
+        padding:14px;
+      }
+      .hero { padding:4px 8px 0; }
+      .hero h1 { font-size:clamp(26px,2vw,32px); }
+      .hero p { font-size:16px; }
+      #scene { max-height:min(54svh,460px); }
+      .controls { padding:14px; }
+      .results { padding:12px; }
+      .settings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
     }
-    @media (max-width:899px), (max-width:1440px) and (hover:none) and (pointer:coarse) {
-      main { max-width:760px; }
-      #scene { position:sticky; top:6px; z-index:1; max-height:min(36svh,340px); }
-      .buttons button { flex:1 1 130px; }
-    }
-    @media (min-width:600px) {
+    @media (min-width:641px) and (max-width:959px) {
+      main { max-width:820px; }
+      .layout { gap:10px; padding:10px; }
+      #scene { max-height:min(46svh,420px); }
+      .controls { padding:14px; }
       .settings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
     }
     @media (max-width:640px) {
-      .layout { padding:6px; border-radius:22px; }
-      .controls { padding-inline:12px; }
-      .hero p { font-size:14px; }
+      body { padding:6px; }
+      .layout { padding:6px; border-radius:22px; gap:8px; }
+      .hero { padding:2px 6px 0; }
+      .hero h1 { font-size:clamp(23px,6vw,28px); }
+      .hero p { font-size:14px; line-height:1.45; }
+      .controls { padding:12px; }
+      .results { padding:10px; }
+      .settings { grid-template-columns:minmax(0,1fr); gap:8px; }
+      .buttons button { flex:1 1 100%; min-height:44px; }
+      #scene { position:static; max-height:none; }
+      .keys { gap:6px 10px; }
+      .key { font-size:12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
     }
 </style>
 </head>
@@ -209,6 +236,7 @@
   <h1>เสถียรภาพของวัตถุ</h1>
   <p>ถ้าทำให้วัตถุเอียงเล็กน้อยแล้วปล่อย จะตั้งกลับ ล้ม หรืออยู่ที่ตำแหน่งใหม่? ลองสังเกตศูนย์ถ่วง (C.G.) และฐานของวัตถุ</p>
     </header>
+      <div class="visual-column">
       <svg id="scene" viewBox="0 0 600 330" role="group" aria-label="ภาพทดลองแสดงศูนย์ถ่วง แนวดิ่ง และจุดสัมผัส">
         <defs>
           <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e9c5a3" opacity=".42"/></pattern>
@@ -228,7 +256,7 @@
         <path d="M0 0H600V330H0Z" fill="url(#grid)"/>
         <path id="surfaceFill" fill="#e6f2ff"/>
         <path id="surface" fill="none" stroke="#68696b" stroke-width="3"/>
-        <g id="bodyShape">
+        <g id="bodyShape" class="draggable" tabindex="0" role="button" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Escape" aria-describedby="instruction status" aria-label="วัตถุทดลอง กดปุ่มลูกศรเพื่อขยับ กด Enter เพื่อปล่อย หรือ Escape เพื่อเริ่มใหม่">
           <path id="solid" class="object-outline"/>
           <ellipse id="coneRim" class="object-outline" fill="url(#shapedBody)" style="display:none"/>
           <path id="shapeHighlight" class="object-highlight"/>
@@ -241,7 +269,7 @@
           </g>
           <path id="baseLine" fill="none" stroke="#205d8d" stroke-width="6" stroke-linecap="round" pointer-events="none"/>
         </g>
-        <g id="ball"><circle r="24" fill="url(#orb)" class="object-outline"/><path d="M-17 -7Q-13 -16 -3 -18" class="object-highlight"/></g>
+        <g id="ball" class="draggable" tabindex="0" role="button" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Escape" aria-describedby="instruction status" aria-label="ลูกบอลทดลอง กดปุ่มลูกศรเพื่อขยับ กด Enter เพื่อปล่อย หรือ Escape เพื่อเริ่มใหม่"><circle r="24" fill="url(#orb)" class="object-outline"/><path d="M-17 -7Q-13 -16 -3 -18" class="object-highlight"/></g>
         <g id="cornerLayer" hidden>
           <g class="corner" tabindex="0" aria-label="จุดปรับมุม 1" data-corner="0"><circle class="corner-hit" r="17" fill="transparent"/><circle class="handle" r="7" fill="#fff" stroke="#1766ae" stroke-width="2"/></g>
           <g class="corner" tabindex="0" aria-label="จุดปรับมุม 2" data-corner="1"><circle class="corner-hit" r="17" fill="transparent"/><circle class="handle" r="7" fill="#fff" stroke="#1766ae" stroke-width="2"/></g>
@@ -270,6 +298,8 @@
           <span class="key"><i class="dot pivot"></i><span id="contactKey">จุดสัมผัส</span></span>
         </div>
       </div>
+      </div>
+    <div class="sidebar">
     <section class="card controls" aria-labelledby="controlsTitle">
       <h2 id="controlsTitle">ตั้งค่าการทดลอง</h2>
       <div class="settings">
@@ -281,14 +311,17 @@
       </div>
       <label class="check"><input id="showForces" type="checkbox" checked>แสดงลูกศรแรง</label>
       <p class="force-key" id="forceKey"><b>mg</b> น้ำหนัก · <b>N</b> แรงปฏิกิริยาตั้งฉาก<span id="parallelKey" hidden> · <b>F∥</b> แรงลัพธ์ตามแนวราง</span></p>
-      <div class="buttons" id="experimentButtons" hidden><button id="resetCorners" type="button" hidden>คืนรูปเริ่มต้น</button></div>
+      <div class="buttons">
+        <button id="resetExperiment" class="primary" type="button">เริ่มใหม่</button>
+        <button id="resetCorners" type="button" hidden>คืนรูปเริ่มต้น</button>
+      </div>
     </section>
     <section class="card results" aria-labelledby="stageTitle">
       <div class="heading"><h2 id="stageTitle"></h2><span id="status" role="status"></span></div>
       <p id="cornerHint" class="hint" role="status" hidden></p>
       <div class="result"><strong id="readTitle"></strong><p class="description" id="readBody"></p><p class="description" id="heightRead"></p></div>
-  <details class="recap">
-    <summary>เทียบสมดุลทั้ง 3 แบบ</summary>
+  <div class="recap" aria-labelledby="balanceTitle">
+    <h3 class="recap-title" id="balanceTitle">เทียบสมดุลทั้ง 3 แบบ</h3>
     <table>
       <thead><tr><th scope="col">ชนิดสมดุล</th><th scope="col">เมื่อรบกวนเล็กน้อย</th><th scope="col">เมื่อปล่อยจากหยุดนิ่ง</th></tr></thead>
       <tbody>
@@ -297,8 +330,9 @@
         <tr><th scope="row">สะเทิน</th><td>C.G. สูงเท่าเดิม</td><td>วัตถุอยู่ที่ตำแหน่งใหม่</td></tr>
       </tbody>
     </table>
-  </details>
+  </div>
     </section>
+    </div>
   </div>
 </main>
 <script>
@@ -315,7 +349,7 @@ const tracks = {
   hill: { title:"ลูกบอลบนยอดเนิน", k:-.30, y:122, result:"กลิ้งออกจากยอดเนิน" },
   flat: { title:"ลูกบอลบนพื้นราบ", k:0, y:floor-ballRadius, result:"อยู่ที่ตำแหน่งใหม่" }
 };
-const names = {cone:"กรวยตัน",bottle:"ขวดน้ำ",custom:"รูปร่างของฉัน"};
+const names = {cone:"กรวย",bottle:"ขวดน้ำ",custom:"รูปร่างของฉัน"};
 const defaultCorners = [[-45,0],[45,0],[35,-105],[-35,-105]];
 const cornerHandles = [...scene.querySelectorAll(".corner")];
 const cornerHits = [...scene.querySelectorAll(".corner-hit")];
@@ -333,6 +367,7 @@ let resting = false;
 let animation = null;
 let drag = null;
 const clamp = (x,min,max) => Math.max(min,Math.min(max,x));
+const last = items => items[items.length-1];
 const rotate = ([x,y],a) => [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const line = (x1,y1,x2,y2) => `M${x1} ${y1}L${x2} ${y2}`;
 const path = (points, close = false) => points.length ? "M" + points.map(point=>point.join(" ")).join("L") + (close?"Z":"") : "";
@@ -474,7 +509,7 @@ function bodyAngle(){
   return baseAngle()+(slidesSideways()?0:value*rad);
 }
 function contactOffset(data){
-  const left=data.support[0][0], right=data.support.at(-1)[0];
+  const left=data.support[0][0], right=last(data.support)[0];
   return data.cg[0]-clamp(data.cg[0],left,right);
 }
 function classify(data,angle) {
@@ -520,7 +555,7 @@ function drawBody() {
   attr("solid",{d:path(outline,true),fill:model.paint});
   let highlight="";
   if(!model.rim){
-    const top=data.points.at(-1), bottom=data.points[0];
+    const top=last(data.points), bottom=data.points[0];
     const inset=[.23,.70].map(t=>top.map((coord,i)=>
       .88*(coord+(bottom[i]-coord)*t)+.12*data.cg[i]));
     highlight=path(inset);
@@ -532,7 +567,7 @@ function drawBody() {
     attr("bottleDetails",{transform:`rotate(${angle/rad})`});
     attr("glassMouth",{d:path([...model.rim,[-17,-140],[-10,-138.5],[10,-138.5],[17,-140]],true)});
   }
-  const foot=data.support.length>1?clamp(data.cg[0],data.support[0][0],data.support.at(-1)[0]):data.support[0][0];
+  const foot=data.support.length>1?clamp(data.cg[0],data.support[0][0],last(data.support)[0]):data.support[0][0];
   const handles=shape==="custom"?data.points.map(([px,py])=>[x+px,y+py]):[];
   const hitSize=Math.max(17,Math.ceil(13/Math.max(scene.getScreenCTM()?.a||1,.30)));
   handles.forEach(([px,py],i)=>{
@@ -559,8 +594,9 @@ function drawTrack(){
     const u=1.34*(i/50-1), k=2*track.k*u, off=ballRadius/Math.hypot(1,k);
     points.push([mid+ballScale*u+off*k,track.y-ballScale*track.k*u*u+off]);
   }
-  attr("surface",{d:path(points)});
-  attr("surfaceFill",{d:path(points)+`L${points.at(-1)[0]} 310H${points[0][0]}Z`});
+  const trackPath=`M0 ${points[0][1]}L${points.map(point=>point.join(" ")).join("L")}L600 ${last(points)[1]}`;
+  attr("surface",{d:trackPath});
+  attr("surfaceFill",{d:`${trackPath}V330H0Z`});
 }
 function drawBall() {
   const track=tracks[$("trackType").value];
@@ -615,7 +651,7 @@ function supportAngles(start,end){
       const angle=n*Math.PI-edge;
       if(Math.sign(end-start)*(angle-start)<1e-4 || Math.sign(end-start)*(end-angle)<0) continue;
       const data=bodyAt(angle);
-      if(data.support.length>1 && data.cg[0]>data.support[0][0]+.1 && data.cg[0]<data.support.at(-1)[0]-.1) candidates.push(angle);
+      if(data.support.length>1 && data.cg[0]>data.support[0][0]+.1 && data.cg[0]<last(data.support)[0]-.1) candidates.push(angle);
     }
   }
   return candidates.sort((a,b)=>Math.abs(a-start)-Math.abs(b-start));
@@ -709,7 +745,7 @@ function poseBalance(pose){
   const data=bodyAt(angle);
   if(Math.abs(contactOffset(data))>.01) return "อยู่นอกสมดุล";
   const center=data.cg[0];
-  if(center>data.support[0][0]+.01 && center<data.support.at(-1)[0]-.01)
+  if(center>data.support[0][0]+.01 && center<last(data.support)[0]-.01)
     return "สมดุลเสถียร";
   const height=data.bottom-data.cg[1];
   const falls=[-rad,rad].some(delta=>{
@@ -744,9 +780,14 @@ function configure(){
   const editable=shape==="custom";
   scene.classList.toggle("editable",editable);
   $("cornerLayer").toggleAttribute("hidden",!editable);
-  for(const id of ["cornerHint","resetCorners","experimentButtons"]) $(id).hidden=!editable;
+  $("cornerHint").hidden=!editable;
+  $("resetCorners").hidden=!editable;
   $("cornerHint").textContent=cornerNote;
-  $("instruction").textContent=ballLab?"ลากลูกบอลไปตามแนวราง แล้วปล่อยมือ":lateral?"ลากวัตถุบนพื้นราบแล้วปล่อย สังเกตความสูงของ C.G.":"ลากตัววัตถุไปทางซ้ายหรือขวา แล้วปล่อยมือ";
+  $("instruction").textContent=ballLab
+    ?"ลากลูกบอลไปตามแนวรางแล้วปล่อยมือ"
+    :lateral
+      ?"ลากวัตถุบนพื้นราบไปทางซ้ายหรือขวาแล้วปล่อย"
+      :"ลากวัตถุไปทางซ้ายหรือขวาแล้วปล่อย";
   show("ball",ballLab);
   show("bodyShape",!ballLab);
   if(ballLab){
@@ -755,8 +796,8 @@ function configure(){
   }else{
     updateShape();
     $("stageTitle").textContent=names[shape]+" · "+poseOptions[$("pose").selectedIndex][1];
-    attr("surface",{d:line(22,floor,578,floor)});
-    attr("surfaceFill",{d:`M22 ${floor}H578V310H22Z`});
+    attr("surface",{d:line(0,floor,600,floor)});
+    attr("surfaceFill",{d:`M0 ${floor}H600V330H0Z`});
   }
   reset();
 }
@@ -834,9 +875,12 @@ for(const handle of cornerHandles){
     adjustCorner(index,x+step*dx,y+step*dy);
   });
 }
+$("resetExperiment").addEventListener("click",reset);
 $("resetCorners").addEventListener("click",()=>{
   $("cornerHint").textContent=cornerNote;
-  changeCorners(defaultCorners.map(point=>[...point]));
+  corners=defaultCorners.map(point=>[...point]);
+  updateShape();
+  reset();
 });
 function startDrag(event){
   if(event.button!==0 || drag || cornerDrag) return;
@@ -855,7 +899,31 @@ function moveDrag(event){
     clamp(drag.value+dx/(slidesSideways()?1.9:2.6),-70,70);
   render();
 }
+function keyboardControl(event){
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
+    event.preventDefault();
+    finishAnimation();
+    if(resting) reset();
+    const direction=(event.key==="ArrowLeft"||event.key==="ArrowUp")?-1:1;
+    const step=lab==="ball"?.08:slidesSideways()?5:2;
+    const limit=lab==="ball"?1.2:70;
+    value=clamp(value+direction*step,-limit,limit);
+    render();
+    status("ปรับตำแหน่งแล้ว");
+    return;
+  }
+  if(event.key==="Enter"||event.key===" "){
+    event.preventDefault();
+    release();
+    return;
+  }
+  if(event.key==="Escape"){
+    event.preventDefault();
+    reset();
+  }
+}
 for(const target of [$("bodyShape"),$("ball")]){
+  target.addEventListener("keydown",keyboardControl);
   target.addEventListener("pointerdown",startDrag);
   target.addEventListener("pointermove",moveDrag);
   for(const name of ["pointerup","pointercancel","lostpointercapture"]){
@@ -875,8 +943,14 @@ for(const id of ["shape","pose","trackType"]){
 }
 $("showForces").addEventListener("change",render);
 configure();
-const diagramResize=new ResizeObserver(render);
-diagramResize.observe(scene);
+if("ResizeObserver" in window){
+  const diagramResize=new ResizeObserver(render);
+  diagramResize.observe(scene);
+}else{
+  window.addEventListener("resize",render,{passive:true});
+}
 </script>
 </body>
 </html>
+Star added to "Stability_CG_Lab_Responsive (1).html".
+Displaying Stability_CG_Lab_Responsive (1).html.
